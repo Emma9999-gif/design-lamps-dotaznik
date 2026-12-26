@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Design Lamps, s. r. o. — Interaktívny marketingový dotazník</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            anthracite: '#1E232A',
+            anthraciteLight: '#2B323C',
+            gold: '#DAA520',
+            goldDark: '#B8860B',
+            cream: '#F7F6F2',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    /* Jemné prechody a estetické detaily nad rámec Tailwindu */
+    body {
+      background: radial-gradient(circle at top right, #2B323C 0%, #1E232A 48%, #15191E 100%);
+      min-height: 100vh;
+    }
+    .gold-glow {
+      box-shadow: 0 12px 32px -8px rgba(218, 165, 32, 0.28);
+    }
+    .card-fade {
+      animation: fadeSlide 0.28s ease-out;
+    }
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+<body class="text-anthracite antialiased selection:bg-gold/30 selection:text-white">
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
+    <!-- Úvodná hlavička -->
+    <header class="bg-anthracite border border-gold/35 rounded-2xl p-5 sm:p-8 text-white gold-glow mb-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="flex items-start sm:items-center gap-4">
+          <!-- Vlastné inline SVG logo lampy -->
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl bg-anthraciteLight border border-gold/60 flex items-center justify-center shrink-0">
+            <svg viewBox="0 0 48 48" class="w-8 h-8" fill="none" aria-hidden="true">
+              <path d="M14 22L19 10H29L34 22H14Z" fill="#DAA520" fill-opacity="0.92" />
+              <path d="M24 22V38" stroke="#F7F6F2" stroke-width="2.6" stroke-linecap="round" />
+              <ellipse cx="24" cy="39" rx="9" ry="2.6" stroke="#DAA520" stroke-width="2.4" />
+              <path d="M16 25L10 35M32 25L38 35" stroke="#DAA520" stroke-opacity="0.45" stroke-width="1.6" stroke-dasharray="2 3" />
+            </svg>
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs uppercase tracking-widest text-gold font-semibold mb-1">
+              <span>Design Lamps, s. r. o.</span>
+              <span class="text-white/40">•</span>
+              <span class="text-white/75">Marketingový výskum</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight text-white">
+              Interaktívny dotazník preferencií
+            </h1>
+            <p class="text-sm text-cream/80 italic mt-0.5">
+              „Design Lamps — svetlo, ktoré tvorí domov.“
+            </p>
+          </div>
+        </div>
+
+        <!-- Prepínač režimu B2C / B2B -->
+        <div class="bg-black/25 border border-white/10 rounded-xl p-1 flex self-start md:self-center shrink-0" role="group" aria-label="Prepínač režimu respondentov">
+          <button
+            type="button"
+            id="modeB2C"
+            onclick="setMode('B2C')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-gold text-anthracite"
+          >
+            B2C Zákazník
+          </button>
+          <button
+            type="button"
+            id="modeB2B"
+            onclick="setMode('B2B')"
+            class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-cream/80 hover:text-white"
+          >
+            B2B Architekt / Štúdio
+          </button>
+        </div>
+      </div>
+
+      <!-- Ukazovateľ priebehu (Progress bar) -->
+      <div class="mt-6 pt-5 border-t border-white/10">
+        <div class="flex items-center justify-between text-xs sm:text-sm mb-2">
+          <span id="stepLabel" class="text-cream/90 font-medium">Krok 1 z 5 — Veková kategória</span>
+          <span id="progressPercent" class="text-gold font-semibold">20 %</span>
+        </div>
+        <div class="w-full h-2.5 bg-black/35 rounded-full overflow-hidden border border-white/10">
+          <div
+            id="progressBar"
+            class="h-full bg-gradient-to-r from-goldDark to-gold transition-all duration-300 rounded-full"
+            style="width: 20%;"
+          ></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Hlavná karta dotazníka -->
+    <main class="bg-cream rounded-2xl border border-gold/30 shadow-2xl p-5 sm:p-8">
+      <!-- Informačný pás režimu -->
+      <div id="modeBanner" class="mb-6 rounded-xl bg-anthracite/5 border border-gold/30 px-4 py-3 text-xs sm:text-sm text-anthracite flex flex-wrap items-center justify-between gap-2">
+        <span id="modeDescription">
+          <strong>Režim B2C:</strong> Dotazník je prispôsobený domácnostiam, majiteľom bytov a domov na Slovensku.
+        </span>
+        <span id="savedStatus" class="text-xs text-anthracite/65">Uložené lokálne v prehliadači</span>
+      </div>
+
+      <!-- Validačná správa (bez alert()) -->
+      <div
+        id="validationBox"
+        role="alert"
+        class="hidden mb-5 rounded-xl bg-red-50 border border-red-300 text-red-800 px-4 py-3 text-sm font-medium"
+      ></div>
+
+      <!-- Krokový formulár Q1 – Q5 -->
+      <form id="surveyForm" novalidate>
+        <!-- Q1 -->
+        <section data-step="1" class="step-section card-fade space-y-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-goldDark">Otázka Q1</span>
+            <h2 class="text-lg sm:text-xl font-bold text-anthracite mt-1">
+              Do ktorej vekovej kategórie patríte?
+            </h2>
+            <p class="text-sm text-anthracite/70 mt-1">
+              Pomáha nám lepšie pochopiť potreby jednotlivých životných etáp pri zariaďovaní.
+            </p>
+          </div>
+          <div id="q1Options" class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1"></div>
+        </section>
+
+        <!-- Q2 -->
+        <section data-step="2" class="step-section card-fade hidden space-y-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-goldDark">Otázka Q2</span>
+            <h2 class="text-lg sm:text-xl font-bold text-anthracite mt-1">
+              O aký typ svietidla máte najväčší záujem?
+            </h2>
+            <p class="text-sm text-anthracite/70 mt-1">
+              Môžete označiť jeden alebo viac produktových radov z našej ponuky.
+            </p>
+          </div>
+          <div id="q2Options" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-1"></div>
+        </section>
+
+        <!-- Q3 -->
+        <section data-step="3" class="step-section card-fade hidden space-y-4">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-goldDark">Otázka Q3</span>
+            <h2 class="text-lg sm:text-xl font-bold text-anthracite mt-1">
+              Ohodnoťte dôležitosť jednotlivých kritérií (1 = najmenej, 5 = najviac)
+            </h2>
+            <p class="text-sm text-anthracite/70 mt-1">
+              Kliknite na hodnotenie 1 až 5 pre každé kritérium výberu svietidla.
+            </p>
+          </div>
+          <div id="q3Criteria" class="space-y-3 pt-1"></div>
+        </section>
+
+        <!-- Q4 -->
+        <section data-step="4" class="step-section card-fade hidden space-y-6">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-goldDark">Otázka Q4A</span>
+            <h2 class="text-lg sm:text-xl font-bold text-anthracite mt-1">
+              Aký kanál nákupu preferujete?
+            </h2>
+            <div id="q4ChannelOptions" class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-3"></div>
+          </div>
+
+          <div class="pt-2 border-t border-anthracite/10">
+            <span class="text-xs font-semibold uppercase tracking-wider text-goldDark">Otázka Q4B</span>
+            <h3 class="text-base sm:text-lg font-bold text-anthracite mt-1">
+              Odkiaľ ste sa o značke Design Lamps dozvedeli?
+            </h3>
+            <p class="text-sm text-anthracite/70 mt-1">
+              Môžete vybrať viacero zdrojov, s ktorými ste sa stretli.
+            </p>
+            <div id="q4SourceOptions" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-3"></div>
+          </div>
+        </section>
+
+        <!-- Q5 -->
+        <section data-step="5" class="step-section card-fade hidden space-y-5">
+          <div>
+            <span class="text-xs font-semibold uppercase tracking-wider text-goldDark">Otázka Q5</span>
+            <h2 class="text-lg sm:text-xl font-bold text-anthracite mt-1">
+              Aký štýl, materiál alebo funkcia svietidiel vám na trhu najviac chýba?
+            </h2>
+            <p class="text-sm text-anthracite/70 mt-1">
+              Napíšte svoje podnety na tvar, stmievanie, farbu svetla alebo služby.
+            </p>
+            <textarea
+              id="q5Feedback"
+              rows="4"
+              placeholder="Napr. prenosné lampy s dlhšou výdržou batérie, viac mosadzných detailov, 3D náhľad pre otvorené priestory..."
+              class="mt-3 w-full rounded-xl border border-anthracite/20 bg-white px-4 py-3 text-sm text-anthracite focus:outline-none focus:ring-2 focus:ring-gold focus:border-goldDark transition"
+            ></textarea>
+          </div>
+
+          <div class="rounded-xl bg-white border border-gold/35 p-4 space-y-2">
+            <label for="b2bEmail" class="block text-sm font-semibold text-anthracite">
+              <span id="emailLabel">Voliteľný e-mail pre zaslanie noviniek a 3D náhľadov</span>
+            </label>
+            <p id="emailHint" class="text-xs text-anthracite/70">
+              Pri režime B2B vám radi zašleme prístup do 3D knižnice svietidiel a partnerský cenník (zľava 15 %).
+            </p>
+            <input
+              type="email"
+              id="b2bEmail"
+              placeholder="napr. studio@architekti.sk"
+              class="w-full rounded-xl border border-anthracite/20 bg-cream/40 px-4 py-2.5 text-sm text-anthracite focus:outline-none focus:ring-2 focus:ring-gold focus:border-goldDark transition"
+            />
+          </div>
+        </section>
+
+        <!-- Navigačné tlačidlá -->
+        <div id="navButtons" class="mt-8 pt-6 border-t border-anthracite/10 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              id="prevBtn"
+              onclick="prevStep()"
+              class="px-5 py-3 rounded-xl border border-anthracite/25 bg-white text-anthracite font-semibold text-sm hover:bg-anthracite/5 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              ← Späť
+            </button>
+            <button
+              type="button"
+              onclick="resetSurvey()"
+              class="px-4 py-3 rounded-xl text-xs sm:text-sm font-medium text-anthracite/70 hover:text-anthracite hover:bg-anthracite/5 transition cursor-pointer"
+            >
+              Vymazať
+            </button>
+          </div>
+
+          <button
+            type="button"
+            id="nextBtn"
+            onclick="nextStep()"
+            class="px-6 py-3 rounded-xl bg-anthracite text-white font-semibold text-sm hover:bg-anthraciteLight transition cursor-pointer border border-gold/40"
+          >
+            Ďalej →
+          </button>
+
+          <button
+            type="submit"
+            id="submitBtn"
+            class="hidden px-7 py-3 rounded-xl bg-gradient-to-r from-goldDark to-gold text-anthracite font-bold text-sm hover:brightness-105 transition cursor-pointer gold-glow"
+          >
+            Odoslať a vyhodnotiť ✓
+          </button>
+        </div>
+      </form>
+
+      <!-- Zhrnutie po odoslaní -->
+      <section id="resultSection" class="hidden card-fade space-y-6">
+        <div class="rounded-2xl bg-anthracite text-white p-6 border border-gold/45">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <span class="text-xs uppercase tracking-widest text-gold font-semibold">Vyhodnotenie dotazníka</span>
+              <h2 class="text-xl sm:text-2xl font-bold mt-1">Ďakujeme za vašu spätnú väzbu!</h2>
+              <p class="text-sm text-cream/80 mt-1">
+                Odpovede boli uložené do <code class="text-gold">localStorage</code> a pripravené na export do semestrálneho projektu.
+              </p>
+            </div>
+            <span id="resultBadge" class="self-start sm:self-center px-3.5 py-1.5 rounded-full bg-gold/20 border border-gold text-gold text-xs font-bold">
+              Režim B2C
+            </span>
+          </div>
+        </div>
+
+        <!-- Odporúčaný produktový rad na mieru -->
+        <div id="recommendationCard" class="rounded-2xl bg-white border-2 border-gold/60 p-6 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-goldDark">Odporúčaný produktový rad na mieru</span>
+            <span id="matchScore" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-anthracite text-gold"></span>
+          </div>
+          <h3 id="recTitle" class="text-xl font-bold text-anthracite"></h3>
+          <p id="recDescription" class="text-sm text-anthracite/80 leading-relaxed"></p>
+          <div id="recTags" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
+        <!-- Prehľad odpovedí -->
+        <div class="rounded-2xl bg-white border border-anthracite/15 p-6">
+          <h3 class="text-base font-bold text-anthracite mb-4">Zhrnutie odpovedí</h3>
+          <dl id="summaryList" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm"></dl>
+        </div>
+
+        <!-- Akcie exportu a kopírovania -->
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onclick="exportCSV()"
+            class="px-5 py-3 rounded-xl bg-anthracite text-white font-semibold text-sm hover:bg-anthraciteLight transition cursor-pointer"
+          >
+            Exportovať CSV
+          </button>
+          <button
+            type="button"
+            onclick="exportJSON()"
+            class="px-5 py-3 rounded-xl bg-anthracite text-white font-semibold text-sm hover:bg-anthraciteLight transition cursor-pointer"
+          >
+            Exportovať JSON
+          </button>
+          <button
+            type="button"
+            onclick="copyForProject()"
+            class="px-5 py-3 rounded-xl bg-gradient-to-r from-goldDark to-gold text-anthracite font-bold text-sm hover:brightness-105 transition cursor-pointer"
+          >
+            Kopírovať pre semestrálny projekt
+          </button>
+          <button
+            type="button"
+            onclick="editSurvey()"
+            class="ml-auto px-4 py-3 rounded-xl border border-anthracite/25 bg-white text-anthracite font-semibold text-sm hover:bg-anthracite/5 transition cursor-pointer"
+          >
+            Upraviť odpovede
+          </button>
+        </div>
+
+        <div id="actionToast" class="hidden rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 text-sm font-medium"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'design_lamps_survey_v1';
+    const TOTAL_STEPS = 5;
+
+    const AGE_OPTIONS = ['18–25', '26–45', '46–60', '60+'];
+    const LAMP_TYPES = [
+      { id: 'stolove', label: 'Stolové lampy', hint: 'Čítacie a dekoračné' },
+      { id: 'stojacie', label: 'Stojacie lampy', hint: 'Oblúkové a bodové' },
+      { id: 'zavesne', label: 'Závesné lustre', hint: 'Solitérne a lineárne' },
+      { id: 'nastenne', label: 'Nástenné svietidlá', hint: 'Aplikácie a ramená' },
+      { id: 'ambientne', label: 'Ambientné lampy', hint: 'Prenosné LED do 24 h' },
+      { id: 'b2b_sety', label: 'B2B sety', hint: 'Projektové zostavy' },
+    ];
+    const CRITERIA = [
+      { key: 'led', label: 'LED úspora a životnosť' },
+      { key: 'dizajn', label: 'Autorský dizajn a estetika' },
+      { key: 'cena', label: 'Cena a pomer cena / výkon' },
+      { key: 'recenzie', label: 'Overené recenzie a kvalita' },
+      { key: 'preview3d', label: '3D náhľad v interiéri' },
+    ];
+    const CHANNELS = [
+      { id: 'eshop', label: 'E-shop (designlamps.sk)' },
+      { id: 'showroom', label: 'Showroom Bratislava' },
+      { id: 'architekt', label: 'Cez architekta / štúdio' },
+    ];
+    const SOURCES = [
+      'Instagram',
+      'Facebook',
+      'Google Ads',
+      'Showroom',
+      'Odporúčanie',
+    ];
+
+    let state = {
+      mode: 'B2C',
+      step: 1,
+      age: '',
+      lampTypes: [],
+      ratings: { led: 4, dizajn: 5, cena: 4, recenzie: 4, preview3d: 4 },
+      channel: '',
+      sources: [],
+      feedback: '',
+      email: '',
+      submitted: false,
+      submittedAt: null,
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            ratings: { ...state.ratings, ...(parsed.ratings || {}) },
+            lampTypes: Array.isArray(parsed.lampTypes) ? parsed.lampTypes : [],
+            sources: Array.isArray(parsed.sources) ? parsed.sources : [],
+          };
+        }
+      } catch (e) {
+        console.warn('Nepodarilo sa načítať stav z localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        const el = document.getElementById('savedStatus');
+        if (el) el.textContent = 'Uložené lokálne v prehliadači';
+      } catch (e) {
+        console.warn('Nepodarilo sa uložiť stav do localStorage:', e);
+      }
+    }
+
+    function renderOptions() {
+      // Q1
+      const q1 = document.getElementById('q1Options');
+      q1.innerHTML = AGE_OPTIONS.map((age) => {
+        const active = state.age === age;
+        return `
+          <button
+            type="button"
+            onclick="selectAge('${age}')"
+            class="flex items-center justify-between p-4 rounded-xl border text-left transition cursor-pointer ${
+              active
+                ? 'bg-anthracite text-white border-gold ring-2 ring-gold/60'
+                : 'bg-white text-anthracite border-anthracite/15 hover:border-goldDark'
+            }"
+          >
+            <span class="font-semibold text-sm sm:text-base">${age} rokov</span>
+            <span class="w-5 h-5 rounded-full border flex items-center justify-center ${
+              active ? 'border-gold bg-gold' : 'border-anthracite/30'
+            }">${active ? '<span class="w-2 h-2 rounded-full bg-anthracite"></span>' : ''}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Q2
+      const q2 = document.getElementById('q2Options');
+      q2.innerHTML = LAMP_TYPES.map((item) => {
+        const active = state.lampTypes.includes(item.id);
+        return `
+          <button
+            type="button"
+            onclick="toggleLampType('${item.id}')"
+            class="flex flex-col justify-between p-4 rounded-xl border text-left transition cursor-pointer ${
+              active
+                ? 'bg-anthracite text-white border-gold ring-2 ring-gold/60'
+                : 'bg-white text-anthracite border-anthracite/15 hover:border-goldDark'
+            }"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <span class="font-semibold text-sm">${item.label}</span>
+              <span class="w-5 h-5 rounded-md border flex items-center justify-center text-xs font-bold shrink-0 ${
+                active ? 'border-gold bg-gold text-anthracite' : 'border-anthracite/30'
+              }">${active ? '✓' : ''}</span>
+            </div>
+            <span class="text-xs mt-2 ${active ? 'text-cream/75' : 'text-anthracite/60'}">${item.hint}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Q3
+      const q3 = document.getElementById('q3Criteria');
+      q3.innerHTML = CRITERIA.map((c) => {
+        const current = state.ratings[c.key] || 0;
+        const buttons = [1, 2, 3, 4, 5]
+          .map((val) => {
+            const active = current === val;
+            return `
+              <button
+                type="button"
+                onclick="setRating('${c.key}', ${val})"
+                aria-label="${c.label}: hodnotenie ${val} z 5"
+                class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl font-bold text-sm border transition cursor-pointer ${
+                  active
+                    ? 'bg-gradient-to-br from-goldDark to-gold text-anthracite border-goldDark shadow-sm'
+                    : 'bg-cream/60 text-anthracite border-anthracite/20 hover:border-goldDark'
+                }"
+              >${val}</button>
+            `;
+          })
+          .join('');
+        return `
+          <div class="rounded-xl bg-white border border-anthracite/15 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <p class="font-semibold text-sm text-anthracite">${c.label}</p>
+              <p class="text-xs text-anthracite/60">Vybrané: ${current ? current + ' / 5' : 'nehodnotené'}</p>
+            </div>
+            <div class="flex items-center gap-1.5 sm:gap-2">${buttons}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Q4A
+      const q4c = document.getElementById('q4ChannelOptions');
+      q4c.innerHTML = CHANNELS.map((ch) => {
+        const active = state.channel === ch.id;
+        return `
+          <button
+            type="button"
+            onclick="selectChannel('${ch.id}')"
+            class="p-4 rounded-xl border text-left font-semibold text-sm transition cursor-pointer ${
+              active
+                ? 'bg-anthracite text-white border-gold ring-2 ring-gold/60'
+                : 'bg-white text-anthracite border-anthracite/15 hover:border-goldDark'
+            }"
+          >${ch.label}</button>
+        `;
+      }).join('');
+
+      // Q4B
+      const q4s = document.getElementById('q4SourceOptions');
+      q4s.innerHTML = SOURCES.map((src) => {
+        const active = state.sources.includes(src);
+        return `
+          <button
+            type="button"
+            onclick="toggleSource('${src}')"
+            class="flex items-center justify-between p-3.5 rounded-xl border text-left text-sm font-medium transition cursor-pointer ${
+              active
+                ? 'bg-anthracite text-white border-gold ring-2 ring-gold/60'
+                : 'bg-white text-anthracite border-anthracite/15 hover:border-goldDark'
+            }"
+          >
+            <span>${src}</span>
+            <span class="text-xs font-bold ${active ? 'text-gold' : 'text-anthracite/35'}">${active ? '✓' : '+'}</span>
+          </button>
+        `;
+      }).join('');
+
+      // Q5
+      document.getElementById('q5Feedback').value = state.feedback || '';
+      document.getElementById('b2bEmail').value = state.email || '';
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      const b2cBtn = document.getElementById('modeB2C');
+      const b2bBtn = document.getElementById('modeB2B');
+      const desc = document.getElementById('modeDescription');
+      const emailLabel = document.getElementById('emailLabel');
+      const emailHint = document.getElementById('emailHint');
+
+      if (mode === 'B2B') {
+        b2bBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-gold text-anthracite';
+        b2cBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-cream/80 hover:text-white';
+        desc.innerHTML = '<strong>Režim B2B:</strong> Zamerané na architektov, interiérové štúdiá a projekty (3D knižnica, zľava 15 %).';
+        emailLabel.textContent = 'E-mail pre zaslanie B2B 3D knižnice a partnerského cenníka';
+        emailHint.textContent = 'Pošleme vám CAD/3D podklady svietidiel a individuálne podmienky pre štúdiá.';
+      } else {
+        b2cBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer bg-gold text-anthracite';
+        b2bBtn.className = 'px-3.5 py-2 rounded-lg text-xs sm:text-sm font-semibold transition cursor-pointer text-cream/80 hover:text-white';
+        desc.innerHTML = '<strong>Režim B2C:</strong> Dotazník je prispôsobený domácnostiam, majiteľom bytov a domov na Slovensku.';
+        emailLabel.textContent = 'Voliteľný e-mail pre zaslanie noviniek a 3D náhľadov';
+        emailHint.textContent = 'Voliteľné — použijeme len na zaslanie tipov na osvetlenie a akcii na dopravu 0 €.';
+      }
+
+      if (state.mode === 'B2B' && !state.lampTypes.includes('b2b_sety') && state.lampTypes.length === 0) {
+        state.lampTypes = ['b2b_sety'];
+      }
+      saveState();
+      renderOptions();
+    }
+
+    function selectAge(age) {
+      state.age = age;
+      hideError();
+      saveState();
+      renderOptions();
+    }
+
+    function toggleLampType(id) {
+      if (state.lampTypes.includes(id)) {
+        state.lampTypes = state.lampTypes.filter((x) => x !== id);
+      } else {
+        state.lampTypes.push(id);
+      }
+      hideError();
+      saveState();
+      renderOptions();
+    }
+
+    function setRating(key, val) {
+      state.ratings[key] = val;
+      hideError();
+      saveState();
+      renderOptions();
+    }
+
+    function selectChannel(id) {
+      state.channel = id;
+      hideError();
+      saveState();
+      renderOptions();
+    }
+
+    function toggleSource(src) {
+      if (state.sources.includes(src)) {
+        state.sources = state.sources.filter((x) => x !== src);
+      } else {
+        state.sources.push(src);
+      }
+      hideError();
+      saveState();
+      renderOptions();
+    }
+
+    function showError(msg) {
+      const box = document.getElementById('validationBox');
+      box.textContent = msg;
+      box.classList.remove('hidden');
+    }
+
+    function hideError() {
+      const box = document.getElementById('validationBox');
+      box.textContent = '';
+      box.classList.add('hidden');
+    }
+
+    function validateStep(step) {
+      if (step === 1 && !state.age) {
+        return 'Prosím, vyberte svoju vekovú kategóriu (Q1).';
+      }
+      if (step === 2 && state.lampTypes.length === 0) {
+        return 'Vyberte aspoň jeden typ svietidla, o ktorý máte záujem (Q2).';
+      }
+      if (step === 3) {
+        const missing = CRITERIA.some((c) => !state.ratings[c.key]);
+        if (missing) return 'Ohodnoťte prosím všetky kritériá na škále 1 až 5 (Q3).';
+      }
+      if (step === 4) {
+        if (!state.channel) return 'Vyberte preferovaný kanál nákupu (Q4A).';
+        if (state.sources.length === 0) return 'Označte aspoň jeden zdroj, kde ste sa o značke dozvedeli (Q4B).';
+      }
+      if (step === 5) {
+        const email = document.getElementById('b2bEmail').value.trim();
+        if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          return 'Zadajte platnú e-mailovú adresu alebo pole nechajte prázdne.';
+        }
+      }
+      return '';
+    }
+
+    function syncStepUI() {
+      const form = document.getElementById('surveyForm');
+      const result = document.getElementById('resultSection');
+      const stepTitles = [
+        'Veková kategória',
+        'Typy svietidiel',
+        'Hodnotenie kritérií (1–5)',
+        'Kanál nákupu a zdroje',
+        'Podnety a kontakt',
+      ];
+
+      if (state.submitted) {
+        form.classList.add('hidden');
+        result.classList.remove('hidden');
+        document.getElementById('stepLabel').textContent = 'Hotovo — Vyhodnotenie odpovedí';
+        document.getElementById('progressPercent').textContent = '100 %';
+        document.getElementById('progressBar').style.width = '100%';
+        renderResult();
+        return;
+      }
+
+      form.classList.remove('hidden');
+      result.classList.add('hidden');
+
+      document.querySelectorAll('.step-section').forEach((sec) => {
+        const s = Number(sec.dataset.step);
+        sec.classList.toggle('hidden', s !== state.step);
+      });
+
+      const pct = Math.round((state.step / TOTAL_STEPS) * 100);
+      document.getElementById('stepLabel').textContent = `Krok ${state.step} z ${TOTAL_STEPS} — ${stepTitles[state.step - 1]}`;
+      document.getElementById('progressPercent').textContent = `${pct} %`;
+      document.getElementById('progressBar').style.width = `${pct} %`;
+
+      document.getElementById('prevBtn').disabled = state.step === 1;
+      document.getElementById('nextBtn').classList.toggle('hidden', state.step === TOTAL_STEPS);
+      document.getElementById('submitBtn').classList.toggle('hidden', state.step !== TOTAL_STEPS);
+    }
+
+    function nextStep() {
+      const err = validateStep(state.step);
+      if (err) {
+        showError(err);
+        return;
+      }
+      hideError();
+      if (state.step < TOTAL_STEPS) {
+        state.step += 1;
+        saveState();
+        syncStepUI();
+      }
+    }
+
+    function prevStep() {
+      hideError();
+      if (state.step > 1) {
+        state.step -= 1;
+        saveState();
+        syncStepUI();
+      }
+    }
+
+    function editSurvey() {
+      state.submitted = false;
+      state.step = 1;
+      saveState();
+      syncStepUI();
+    }
+
+    function resetSurvey() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = {
+        mode: 'B2C',
+        step: 1,
+        age: '',
+        lampTypes: [],
+        ratings: { led: 4, dizajn: 5, cena: 4, recenzie: 4, preview3d: 4 },
+        channel: '',
+        sources: [],
+        feedback: '',
+        email: '',
+        submitted: false,
+        submittedAt: null,
+      };
+      hideError();
+      setMode('B2C');
+      syncStepUI();
+    }
+
+    function computeRecommendation() {
+      const r = state.ratings;
+      if (state.mode === 'B2B' || state.lampTypes.includes('b2b_sety')) {
+        return {
+          title: 'Sety pre architektov & 3D knižnica (B2B)',
+          desc: 'Zladené zostavy 3–10 svietidiel, vzorkovník materiálov, partnerská zľava 15 % a podklady pre 3D vizualizácie projektov.',
+          tags: ['B2B zľava 15 %', '3D knižnica', 'Individuálna ponuka'],
+          score: 'Zhoda 96 %',
+        };
+      }
+      if (state.lampTypes.includes('ambientne') || state.age === '18–25') {
+        return {
+          title: 'Ambientné & stolové lampy (69,90 € – 189,90 €)',
+          desc: 'Prenosné akumulátorové svietidlá s výdržou až 24 hodín a kompaktné LED modely ideálne do prvého bytu, podnájmu alebo ako darček.',
+          tags: ['LED 2700–4000 K', 'Prenosné', 'Doprava 0 € nad 120 €'],
+          score: 'Zhoda 92 %',
+        };
+      }
+      if ((r.preview3d || 0) >= 4 || state.lampTypes.includes('zavesne')) {
+        return {
+          title: 'Závesné lustre & stojacie lampy (179,90 € – 590,00 €)',
+          desc: 'Dominantné svietidlá z opálového skla, mosadze a dubového dreva s možnosťou bezplatného 3D náhľadu priamo v interiéri.',
+          tags: ['3D náhľad', 'Autorský dizajn', 'Poistená doprava'],
+          score: 'Zhoda 94 %',
+        };
+      }
+      return {
+        title: 'Pracovné & nástenné svietidlá (89,90 € – 249,90 €)',
+        desc: 'Ergonomické riešenia s vysokým indexom podania farieb (CRI 95+) a reguláciou jasu pre domáce kancelárie aj každodenné čítanie.',
+        tags: ['CRI 95+', 'Úspora LED', 'Konfigurátor kábla'],
+        score: 'Zhoda 90 %',
+      };
+    }
+
+    function renderResult() {
+      const rec = computeRecommendation();
+      document.getElementById('resultBadge').textContent = state.mode === 'B2B' ? 'Režim B2B • Štúdio' : 'Režim B2C • Zákazník';
+      document.getElementById('matchScore').textContent = rec.score;
+      document.getElementById('recTitle').textContent = rec.title;
+      document.getElementById('recDescription').textContent = rec.desc;
+      document.getElementById('recTags').innerHTML = rec.tags
+        .map((t) => `<span class="px-3 py-1 rounded-full bg-cream border border-gold/50 text-xs font-semibold text-anthracite">${t}</span>`)
+        .join('');
+
+      const lampLabels = state.lampTypes
+        .map((id) => LAMP_TYPES.find((l) => l.id === id)?.label || id)
+        .join(', ');
+      const channelLabel = CHANNELS.find((c) => c.id === state.channel)?.label || '—';
+      const avgRating = (
+        CRITERIA.reduce((sum, c) => sum + (state.ratings[c.key] || 0), 0) / CRITERIA.length
+      ).toFixed(1);
+
+      const items = [
+        ['Režim respondenta', state.mode],
+        ['Veková kategória (Q1)', state.age ? `${state.age} rokov` : '—'],
+        ['Typy svietidiel (Q2)', lampLabels || '—'],
+        ['Priemerné hodnotenie (Q3)', `${avgRating} / 5 (LED: ${state.ratings.led}, Dizajn: ${state.ratings.dizajn}, 3D: ${state.ratings.preview3d})`],
+        ['Kanál nákupu (Q4A)', channelLabel],
+        ['Zdroje informácií (Q4B)', state.sources.join(', ') || '—'],
+        ['Podnety (Q5)', state.feedback || 'Neuvedené'],
+        ['E-mail / 3D knižnica', state.email || 'Neuvedený'],
+      ];
+
+      document.getElementById('summaryList').innerHTML = items
+        .map(
+          ([k, v]) => `
+          <div class="rounded-xl bg-cream/70 border border-anthracite/10 p-3.5">
+            <dt class="text-xs font-semibold uppercase tracking-wide text-anthracite/60">${k}</dt>
+            <dd class="text-sm font-medium text-anthracite mt-1 break-words">${escapeHtml(v)}</dd>
+          </div>
+        `
+        )
+        .join('');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('actionToast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      setTimeout(() => toast.classList.add('hidden'), 4000);
+    }
+
+    function buildExportPayload() {
+      const rec = computeRecommendation();
+      return {
+        brand: 'Design Lamps, s. r. o.',
+        slogan: 'Design Lamps — svetlo, ktoré tvorí domov.',
+        submittedAt: state.submittedAt || new Date().toISOString(),
+        mode: state.mode,
+        age: state.age,
+        lampTypes: state.lampTypes.map((id) => LAMP_TYPES.find((l) => l.id === id)?.label || id),
+        ratings: state.ratings,
+        channel: CHANNELS.find((c) => c.id === state.channel)?.label || state.channel,
+        sources: state.sources,
+        feedback: state.feedback,
+        email: state.email,
+        recommendedLine: rec.title,
+      };
+    }
+
+    function downloadFile(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const p = buildExportPayload();
+      const headers = [
+        'timestamp', 'mode', 'age', 'lamp_types', 'led', 'dizajn', 'cena',
+        'recenzie', 'preview3d', 'channel', 'sources', 'feedback', 'email', 'recommended_line'
+      ];
+      const row = [
+        p.submittedAt,
+        p.mode,
+        p.age,
+        p.lampTypes.join('; '),
+        p.ratings.led,
+        p.ratings.dizajn,
+        p.ratings.cena,
+        p.ratings.recenzie,
+        p.ratings.preview3d,
+        p.channel,
+        p.sources.join('; '),
+        p.feedback,
+        p.email,
+        p.recommendedLine,
+      ].map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`);
+
+      downloadFile(`${headers.join(',')}\n${row.join(',')}`, 'design_lamps_dotaznik.csv', 'text/csv;charset=utf-8;');
+      showToast('Export do CSV bol úspešne stiahnutý.');
+    }
+
+    function exportJSON() {
+      const payload = JSON.stringify(buildExportPayload(), null, 2);
+      downloadFile(payload, 'design_lamps_dotaznik.json', 'application/json;charset=utf-8;');
+      showToast('Export do JSON bol úspešne stiahnutý.');
+    }
+
+    function copyForProject() {
+      const p = buildExportPayload();
+      const text = [
+        `Design Lamps, s. r. o. — Výsledok dotazníka (${p.mode})`,
+        `Vek: ${p.age} rokov | Typy lámp: ${p.lampTypes.join(', ')}`,
+        `Hodnotenie (1–5): LED ${p.ratings.led}, Dizajn ${p.ratings.dizajn}, Cena ${p.ratings.cena}, Recenzie ${p.ratings.recenzie}, 3D náhľad ${p.ratings.preview3d}`,
+        `Kanál: ${p.channel} | Zdroje: ${p.sources.join(', ')}`,
+        `Odporúčaný rad: ${p.recommendedLine}`,
+        p.feedback ? `Podnety: ${p.feedback}` : '',
+        p.email ? `Kontakt: ${p.email}` : '',
+      ].filter(Boolean).join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Zhrnutie bolo skopírované do schránky pre semestrálny projekt.');
+      } catch (e) {
+        showToast('Kopírovanie zlyhalo, použite export CSV alebo JSON.');
+      }
+      ta.remove();
+    }
+
+    document.getElementById('surveyForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      state.feedback = document.getElementById('q5Feedback').value.trim();
+      state.email = document.getElementById('b2bEmail').value.trim();
+      const err = validateStep(5);
+      if (err) {
+        showError(err);
+        return;
+      }
+      hideError();
+      state.submitted = true;
+      state.submittedAt = new Date().toISOString();
+      saveState();
+      syncStepUI();
+    });
+
+    document.getElementById('q5Feedback').addEventListener('input', (e) => {
+      state.feedback = e.target.value;
+      saveState();
+    });
+
+    document.getElementById('b2bEmail').addEventListener('input', (e) => {
+      state.email = e.target.value;
+      saveState();
+    });
+
+    // Inicializácia
+    loadState();
+    setMode(state.mode);
+    syncStepUI();
+  </script>
+</body>
+</html>
